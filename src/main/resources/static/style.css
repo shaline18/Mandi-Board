@@ -1,0 +1,74 @@
+/* Mandi Board shared styles */
+:root{
+  --board:#15332b; --board2:#1f4a3c; --marigold:#f2a900; --sack:#b98f4a;
+  --paper:#f2f5f0; --panel:#fff; --ink:#18261f; --muted:#5f6f66; --line:#d9e1d8;
+  --chili:#b8352b; --leaf:#2a7a4f;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Public Sans',system-ui,'Segoe UI',sans-serif;font-size:1rem;line-height:1.55}
+h1,h2,h3,.brand{font-family:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;letter-spacing:-.01em}
+
+/* Header: chalkboard slab */
+.top{background:var(--board);color:#f4efe0;border-bottom:5px solid var(--marigold)}
+.nav-x{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;padding:1rem 0}
+.brand{font-size:1.35rem;font-weight:700;color:#fff;text-decoration:none}
+.brand b{color:var(--marigold);font-weight:700}
+.links{display:flex;gap:.25rem;flex-wrap:wrap}
+.links a{color:#cfe0d6;text-decoration:none;padding:.4rem .85rem;border-radius:6px;font-weight:500}
+.links a:hover{background:var(--board2);color:#fff}
+.links a.active{background:var(--marigold);color:var(--board);font-weight:700}
+.hero{padding:2rem 0 2.25rem;max-width:42rem}
+.hero h1{font-size:clamp(2rem,5vw,3.1rem);font-weight:800;line-height:1.08;margin:0 0 .6rem;color:#fff}
+.hero p{margin:0;color:#b9cdc2;font-size:1.1rem}
+
+/* Panels */
+main{padding:1.75rem 0 3rem}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:1.4rem;margin-bottom:1.25rem}
+.panel h2{font-size:1.2rem;font-weight:700;margin:0 0 .2rem}
+.panel .hint{color:var(--muted);margin:0 0 1rem;font-size:.95rem}
+.form-label{font-weight:600;font-size:.9rem;margin-bottom:.25rem}
+.form-control{border-radius:7px;border:1px solid #c4cfc5;padding:.55rem .75rem}
+.form-control:focus{border-color:var(--leaf);box-shadow:0 0 0 .2rem rgba(42,122,79,.22)}
+.btn{border-radius:7px;font-weight:600;padding:.55rem 1rem}
+.btn-leaf{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.btn-leaf:hover,.btn-leaf:focus{background:#226a43;border-color:#226a43;color:#fff}
+.btn-sun{background:var(--marigold);border-color:var(--marigold);color:var(--board)}
+.btn-sun:hover,.btn-sun:focus{background:#d99700;border-color:#d99700;color:var(--board)}
+.btn:focus-visible,.tag:focus-visible,.links a:focus-visible{outline:3px solid var(--marigold);outline-offset:2px}
+
+/* Price tags: crop and district shortcuts */
+.tags{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem}
+.tag{position:relative;border:0;background:var(--marigold);color:var(--board);font-weight:700;font-size:.9rem;
+  padding:.3rem .8rem .3rem 1.6rem;cursor:pointer;
+  clip-path:polygon(.7rem 0,100% 0,100% 100%,.7rem 100%,0 50%)}
+.tag::before{content:"";position:absolute;left:.75rem;top:50%;width:.4rem;height:.4rem;margin-top:-.2rem;border-radius:50%;background:var(--board)}
+.tag.alt{background:var(--sack);color:#fff}
+.tag.alt::before{background:#fff}
+.tag:hover{filter:brightness(.93)}
+
+/* Messages */
+.alert{border-radius:8px;margin-bottom:1.25rem}
+.alert:empty{display:none}
+
+/* Table */
+.table{margin:0}
+.table th{font-size:.85rem;font-weight:700;color:var(--muted);background:#f7f9f6;border-bottom:1px solid var(--line)}
+.table td{vertical-align:middle}
+.table-wrap{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.empty{color:var(--muted);text-align:center;padding:1.5rem!important}
+.pill{display:inline-flex;align-items:center;gap:.4rem;font-weight:600;font-size:.85rem;padding:.15rem .6rem;border-radius:99px}
+.pill::before{content:"";width:.5rem;height:.5rem;border-radius:50%;background:currentColor}
+.pill.open{color:var(--leaf);background:#e3f2e9}
+.pill.closed{color:var(--chili);background:#f9e4e1}
+
+/* Stats on the prices page */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:1.25rem;overflow:hidden}
+.stat{padding:1.1rem 1.4rem;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat small{display:block;color:var(--muted);font-weight:600}
+.stat strong{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(1.5rem,4vw,2.2rem);font-weight:800;line-height:1.2}
+.stat.hi strong{color:var(--leaf)} .stat.lo strong{color:var(--chili)}
+.scope{color:var(--muted);margin:0 0 .75rem;font-weight:600}
+[hidden]{display:none!important}
+@media (max-width:575px){.stats{grid-template-columns:1fr}.stat{border-right:0;border-bottom:1px solid var(--line)}.stat:last-child{border-bottom:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}

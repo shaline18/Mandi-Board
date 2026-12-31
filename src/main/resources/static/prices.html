@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="style.css" rel="stylesheet">
+  <title>Mandi prices - Mandi Board</title>
+</head>
+<body>
+  <header class="top">
+    <div class="container">
+      <nav class="nav-x" aria-label="Main">
+        <a class="brand" href="index.html">Mandi <b>Board</b></a>
+        <div class="links">
+          <a href="index.html">Buy produce</a>
+          <a href="sell.html">Sell produce</a>
+          <a href="prices.html" class="active" aria-current="page">Mandi prices</a>
+        </div>
+      </nav>
+      <div class="hero">
+        <h1>Today’s mandi prices</h1>
+        <p>Seven-day average, highest and lowest price for any crop.</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <h2>Check a crop</h2>
+      <p class="hint">Leave the district empty to see every district.</p>
+      <div class="row g-2">
+        <div class="col-sm-5"><input id="crop" class="form-control" placeholder="Crop, e.g. Rice" aria-label="Crop"></div>
+        <div class="col-sm-5"><input id="district" class="form-control" placeholder="District (optional)" aria-label="District"></div>
+        <div class="col-sm-2"><button id="show" class="btn btn-leaf w-100">Show prices</button></div>
+      </div>
+      <div class="tags" aria-label="Crops">
+        <button type="button" class="tag" data-fill="crop">Rice</button>
+        <button type="button" class="tag" data-fill="crop">Wheat</button>
+        <button type="button" class="tag" data-fill="crop">Maize</button>
+        <button type="button" class="tag" data-fill="crop">Tomato</button>
+        <button type="button" class="tag" data-fill="crop">Onion</button>
+      </div>
+      <div class="tags" aria-label="Districts">
+        <button type="button" class="tag alt" data-fill="district">Koppal</button>
+        <button type="button" class="tag alt" data-fill="district">Raichur</button>
+        <button type="button" class="tag alt" data-fill="district">Ballari</button>
+      </div>
+    </section>
+
+    <div id="message" role="status"></div>
+
+    <div id="board" hidden>
+      <p id="scope" class="scope"></p>
+      <div class="stats">
+        <div class="stat"><small>Average</small><strong id="average"></strong></div>
+        <div class="stat hi"><small>Highest</small><strong id="highest"></strong></div>
+        <div class="stat lo"><small>Lowest</small><strong id="lowest"></strong></div>
+      </div>
+
+      <div class="panel">
+        <h2>Prices in the last 7 days</h2>
+        <div class="table-wrap table-responsive mt-3">
+          <table class="table mb-0">
+            <thead><tr><th>Date</th><th>District</th><th>Price</th></tr></thead>
+            <tbody id="results"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const rupees = n => '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+
+    async function get(url) {
+      const response = await fetch(url);
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.error || data.message || 'Request failed (' + response.status + ')');
+      }
+      return data;
+    }
+
+    document.querySelectorAll('[data-fill]').forEach(tag => {
+      tag.onclick = () => { $(tag.dataset.fill).value = tag.textContent; };
+    });
+
+    async function showPrices() {
+      const crop = $('crop').value.trim();
+      const district = $('district').value.trim().toLowerCase();
+      $('message').className = '';
+      $('message').textContent = '';
+      $('board').hidden = true;
+      $('results').replaceChildren();
+
+      try {
+        if (!crop) throw new Error('Enter a crop, or choose one of the tags.');
+
+        const s = await get('/api/prices/' + encodeURIComponent(crop) + '/summary');
+        $('scope').textContent = crop + ', all districts, last 7 days';
+        $('average').textContent = rupees(s.average);
+        $('highest').textContent = rupees(s.highest);
+        $('lowest').textContent = rupees(s.lowest);
+
+        const data = await get('/api/mandiPrices?size=1000&sort=priceDate,desc');
+        const from = new Date();
+        from.setDate(from.getDate() - 6);
+        const fromDate = from.toLocaleDateString('en-CA');
+
+        const rows = data._embedded.mandiPrices
+          .filter(p => p.crop.toLowerCase() === crop.toLowerCase())
+          .filter(p => !district || p.district.toLowerCase() === district)
+          .filter(p => p.priceDate >= fromDate);
+
+        rows.forEach(p => {
+          const row = $('results').insertRow();
+          [p.priceDate, p.district, rupees(p.price)]
+            .forEach(value => row.insertCell().textContent = value);
+        });
+        if (!rows.length) {
+          const cell = $('results').insertRow().insertCell();
+          cell.colSpan = 3;
+          cell.className = 'empty';
+          cell.textContent = 'No prices for that district. Clear the district to see all of them.';
+        }
+        $('board').hidden = false;
+      } catch (e) {
+        $('message').className = 'alert alert-danger';
+        $('message').textContent = e.message;
+      }
+    }
+
+    $('show').onclick = showPrices;
+    [$('crop'), $('district')].forEach(input =>
+      input.addEventListener('keydown', e => { if (e.key === 'Enter') showPrices(); }));
+  </script>
+</body>
+</html>
